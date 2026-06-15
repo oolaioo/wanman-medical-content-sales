@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>医策内容工厂｜医美内容合规审核与留痕工具</title>
+  <meta name="description" content="面向医美机构运营和医生 IP 团队的内容草稿、风险标注、审核留痕与人工导出工具。" />
+  <style>
+    :root {
+      --ink: #101828;
+      --muted: #667085;
+      --line: #d0d5dd;
+      --paper: #f8fafc;
+      --white: #ffffff;
+      --navy: #1e2761;
+      --teal: #069ba2;
+      --gold: #d4a83c;
+      --ice: #cadcfc;
+      --danger: #b42318;
+      --ok: #067647;
+      --shadow: 0 24px 70px rgba(16, 24, 40, .12);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eef4ff 0%, #f8fafc 34%, #ffffff 100%);
+      line-height: 1.65;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header { padding: 28px 0 16px; }
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { display: flex; gap: 12px; align-items: center; font-weight: 800; color: var(--navy); }
+    .mark { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--navy), var(--teal)); display: grid; place-items: center; color: white; font-weight: 900; box-shadow: var(--shadow); }
+    .nav-cta { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(30,39,97,.2); background: rgba(255,255,255,.78); padding: 10px 16px; border-radius: 999px; text-decoration: none; font-weight: 700; color: var(--navy); }
+    .hero { padding: 56px 0 54px; }
+    .hero-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 36px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; color: var(--navy); background: rgba(202,220,252,.7); border: 1px solid rgba(30,39,97,.12); font-weight: 700; font-size: 14px; }
+    h1 { font-size: clamp(38px, 6vw, 72px); line-height: .98; letter-spacing: -0.06em; margin: 20px 0 20px; color: var(--navy); }
+    .lead { font-size: 21px; color: #344054; max-width: 660px; margin: 0 0 26px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 14px; font-weight: 800; text-decoration: none; border: 1px solid transparent; }
+    .btn-primary { background: var(--navy); color: white; box-shadow: 0 14px 30px rgba(30,39,97,.22); }
+    .btn-ghost { background: white; color: var(--navy); border-color: rgba(30,39,97,.16); }
+    .proof-card { background: rgba(255,255,255,.82); border: 1px solid rgba(30,39,97,.12); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(10px); }
+    .terminal { background: #0b1020; color: #dbeafe; border-radius: 18px; padding: 18px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow: hidden; }
+    .terminal b { color: #8ee6e8; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .badge { background: #fff; border: 1px solid var(--line); color: #344054; padding: 7px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    section { padding: 46px 0; }
+    h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.08; letter-spacing: -.04em; color: var(--navy); margin: 0 0 14px; }
+    .section-lead { color: var(--muted); font-size: 18px; max-width: 740px; margin: 0 0 26px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: 0 10px 30px rgba(16,24,40,.06); }
+    .card h3 { margin: 0 0 10px; font-size: 21px; color: var(--navy); }
+    .card p, .card li { color: #475467; }
+    .card ul { padding-left: 20px; margin: 12px 0 0; }
+    .strip { background: var(--navy); color: white; border-radius: 28px; padding: 32px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; align-items: center; }
+    .strip h2 { color: white; }
+    .strip p { color: #e6efff; }
+    .price { display: grid; gap: 18px; }
+    .price-card { background: white; border: 1px solid var(--line); border-radius: 24px; padding: 24px; position: relative; overflow: hidden; }
+    .price-card.featured { border-color: rgba(6,155,162,.6); box-shadow: 0 18px 50px rgba(6,155,162,.14); }
+    .price-value { font-size: 34px; font-weight: 900; color: var(--navy); letter-spacing: -.04em; margin: 8px 0; }
+    .pill { display: inline-flex; padding: 5px 10px; border-radius: 999px; background: rgba(6,155,162,.1); color: var(--teal); font-weight: 800; font-size: 12px; }
+    .boundary { border-left: 4px solid var(--gold); background: #fffbeb; padding: 18px 20px; border-radius: 16px; color: #533f04; }
+    .steps { counter-reset: step; display: grid; gap: 14px; }
+    .step { counter-increment: step; background: white; border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 18px 66px; position: relative; }
+    .step::before { content: counter(step); position: absolute; left: 18px; top: 18px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--ice); color: var(--navy); font-weight: 900; }
+    footer { padding: 42px 0 54px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 42px; }
+    .contact-box { background: linear-gradient(135deg, var(--navy), #122044); color: white; border-radius: 30px; padding: 34px; box-shadow: var(--shadow); }
+    .contact-box h2 { color: white; }
+    .contact-value { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 14px 18px; font-size: 24px; font-weight: 900; letter-spacing: .01em; margin-top: 10px; }
+    @media (max-width: 860px) {
+      .hero-grid, .grid-3, .strip { grid-template-columns: 1fr; }
+      .hero { padding-top: 32px; }
+      .wrap { width: min(100% - 28px, 1120px); }
+      .contact-value { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand"><div class="mark">承</div><span>医策内容工厂</span></div>
+      <a class="nav-cta" href="#contact">立即咨询</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">面向医美机构运营与医生 IP 团队</div>
+          <h1>把内容草稿先过一遍风险门，再交给人工确认。</h1>
+          <p class="lead">医策内容工厂提供选题、脚本草稿、风险标注、审核留痕和人工导出包。先解决“内容能不能安全交付”的问题，再考虑规模化生产。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#pricing">查看交付包</a>
+            <a class="btn btn-ghost" href="#workflow">看工作流</a>
+          </div>
+          <div class="badge-row">
+            <span class="badge">只做草稿与留痕</span>
+            <span class="badge">不自动发布</span>
+            <span class="badge">人工确认后导出</span>
+          </div>
+        </div>
+        <aside class="proof-card" aria-label="工具输出示例">
+          <div class="terminal">
+            <div><b>$</b> wanman medical-content series</div>
+            <div>医美合规科普 Series</div>
+            <div>口腔科普 Series</div>
+            <div>慢病管理小课堂 Series</div>
+            <br />
+            <div><b>$</b> wanman medical-content create --out-dir ./proof</div>
+            <div>✓ draft.md</div>
+            <div>✓ compliance.json</div>
+            <div>✓ review_log.json</div>
+            <div>✓ export.md</div>
+          </div>
+          <p style="margin:16px 0 0;color:#475467">工具会把内容分成“可整理草稿、风险标注、审核记录、导出文案”四类文件，便于团队复盘和交接。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="wrap">
+        <h2>先做一个可卖的小切口</h2>
+        <p class="section-lead">不是泛泛做 AI 视频平台，而是聚焦医美内容发布前的合规审核与交付留痕。客户买的是省时间、可复盘、可交接的内容审核包。</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. 选题与脚本草稿</h3>
+            <p>按平台、人群、内容格式生成结构化草稿，默认保持克制表达，不用夸张话术。</p>
+          </div>
+          <div class="card">
+            <h3>2. 风险标注</h3>
+            <p>扫描绝对化表达、强体验承诺、隐私素材、低价诱导等风险点，输出替代表达。</p>
+          </div>
+          <div class="card">
+            <h3>3. 审核留痕</h3>
+            <p>记录版本、审核人角色、修改建议和导出状态，便于运营、医生和合规负责人协作。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap strip">
+        <div>
+          <h2>适合先卖给谁？</h2>
+          <p>中型医美机构、医生 IP 运营团队、内容外包团队、负责小红书/视频号/公众号内容的运营负责人。</p>
+        </div>
+        <div class="boundary">
+          <strong>交付边界：</strong>本产品只生成内容草稿、风险标注和审核记录；不做自动发布、不处理个人敏感资料、不替代人工确认。
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="wrap">
+        <h2>先上线三档可销售交付包</h2>
+        <p class="section-lead">从小单验证开始，拿到真实需求后再升级为团队版工具。</p>
+        <div class="grid-3 price">
+          <div class="price-card">
+            <span class="pill">体验包</span>
+            <h3>3 条内容审核</h3>
+            <div class="price-value">¥199</div>
+            <ul>
+              <li>3 条内容风险标注</li>
+              <li>1 份修改建议表</li>
+              <li>1 份审核留痕包</li>
+            </ul>
+          </div>
+          <div class="price-card featured">
+            <span class="pill">推荐先卖</span>
+            <h3>10 条内容标准包</h3>
+            <div class="price-value">¥999</div>
+            <ul>
+              <li>10 条内容草稿与审核</li>
+              <li>3 套平台模板</li>
+              <li>风险清单与导出包</li>
+              <li>一次交付复盘</li>
+            </ul>
+          </div>
+          <div class="price-card">
+            <span class="pill">团队版</span>
+            <h3>工作流部署</h3>
+            <div class="price-value">¥4999 起</div>
+            <ul>
+              <li>模板库搭建</li>
+              <li>审核表配置</li>
+              <li>团队操作培训</li>
+              <li>按场景扩展规则</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>下单后怎么交付</h2>
+        <div class="steps">
+          <div class="step"><strong>收集素材：</strong>客户提供已写好的内容、选题方向或平台账号定位。</div>
+          <div class="step"><strong>生成初稿：</strong>输出草稿、风险标注、替代表达和导出文案。</div>
+          <div class="step"><strong>人工确认：</strong>客户团队按内部流程确认后，再进入平台草稿或人工发布。</div>
+          <div class="step"><strong>复盘留痕：</strong>交付审核记录、修改清单和下一批内容建议。</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap contact-box">
+        <h2>现在可以开始接单</h2>
+        <p>复制链接发给潜在客户，先用体验包和标准包验证需求。咨询时说明行业、平台、内容数量和希望交付时间。</p>
+        <div class="contact-value">微信：moshabei6666</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© 2026 承安 · 医策内容工厂。内容仅供运营管理和合规审核工作流参考，发布前由客户团队人工确认。</div>
+  </footer>
+</body>
+</html>
